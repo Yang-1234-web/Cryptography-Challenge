@@ -1,0 +1,13 @@
+node_modules/
+tmp/
+__pycache__/
+*.pyc
+
+# Runtime artifacts
+scheme2_outputs/
+scheme3_outputs/
+test_runs/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
