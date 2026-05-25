@@ -11,6 +11,8 @@ from scheme2_solver.sequence_io import (
     dump_json,
     ensure_dir,
     hamming_distance,
+    is_valid_approximation,
+    legal_score_estimate,
     load_all_sequences,
     poly_to_string,
     sequence_index,
@@ -65,6 +67,8 @@ def main() -> None:
             errors=errors,
         )
         row["profile_valid"] = is_valid
+        row["approximation_valid"] = is_valid_approximation(baseline.lc, final_lc, is_valid)
+        row["score_estimate"] = round(legal_score_estimate(k, final_lc, seq_idx, baseline.lc, is_valid), 6)
         row["history"] = found.history
         row["improvement_lc"] = baseline.lc - final_lc
         # Provide machine-readable data for reproduction.

@@ -10,9 +10,10 @@ from scheme2_solver.sequence_io import (
     dump_json,
     ensure_dir,
     hamming_distance,
+    is_valid_approximation,
+    legal_score_estimate,
     load_all_sequences,
     poly_to_string,
-    score_estimate,
     sequence_index,
 )
 from scheme3_solver.enhanced_search import EnhancedConfig, enhanced_salagean_stamp_search
@@ -58,7 +59,8 @@ def main() -> None:
         final_lc = result.best_profile_1000.lc
         minimal_poly = poly_to_string(result.best_profile_1000.coeffs)
         valid = validate_profile(result.best_sequence, result.best_profile_1000)
-        score = score_estimate(k, final_lc, seq_idx)
+        approx_valid = is_valid_approximation(baseline.lc, final_lc, valid)
+        score = legal_score_estimate(k, final_lc, seq_idx, baseline.lc, valid)
         total_score += score
 
         row = {
@@ -75,6 +77,7 @@ def main() -> None:
             "minimal_polynomial_coeffs": result.best_profile_1000.coeffs,
             "error_positions": errors,
             "profile_valid": valid,
+            "approximation_valid": approx_valid,
             "history": result.history,
             "power2_lc_final": result.best_profile_p2.lc,
             "init_state": result.best_sequence[:final_lc] if final_lc > 0 else [],

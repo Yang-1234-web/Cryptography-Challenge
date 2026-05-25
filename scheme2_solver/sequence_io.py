@@ -86,6 +86,16 @@ def score_estimate(k: int, l_val: int, seq_idx: int) -> float:
     return ((1000.0 / (k + l_val)) - 1.5) * seq_idx
 
 
+def is_valid_approximation(baseline_lc: int, final_lc: int, profile_valid: bool = True) -> bool:
+    return profile_valid and final_lc < baseline_lc
+
+
+def legal_score_estimate(k: int, l_val: int, seq_idx: int, baseline_lc: int, profile_valid: bool = True) -> float:
+    if not is_valid_approximation(baseline_lc, l_val, profile_valid):
+        return 0.0
+    return score_estimate(k, l_val, seq_idx)
+
+
 def summarize_solution_row(
     name: str,
     seq_idx: int,
@@ -104,7 +114,8 @@ def summarize_solution_row(
         "k": k,
         "final_lc": final_lc,
         "objective_k_plus_l": k + final_lc,
-        "score_estimate": round(score_estimate(k, final_lc, seq_idx), 6),
+        "approximation_valid": is_valid_approximation(baseline_lc, final_lc),
+        "score_estimate": round(legal_score_estimate(k, final_lc, seq_idx, baseline_lc), 6),
         "minimal_polynomial": poly,
         "error_positions": errors,
     }

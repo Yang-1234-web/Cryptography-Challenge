@@ -40,6 +40,7 @@ def main() -> None:
         lines.append(f"- objective k+l: {row['objective_k_plus_l']}")
         lines.append(f"- estimated score: {row['score_estimate']}")
         lines.append(f"- profile valid: {row['profile_valid']}")
+        lines.append(f"- approximation valid: {row.get('approximation_valid', row['final_lc'] < row['baseline_lc'])}")
         lines.append(f"- minimal polynomial: {row['minimal_polynomial']}")
         lines.append(f"- error positions: {_format_errors(row['error_positions'])}")
         lines.append("")
@@ -47,14 +48,14 @@ def main() -> None:
     report_path.write_text("\n".join(lines), encoding="utf-8")
 
     csv_lines = [
-        "name,index,length,power2_len,baseline_lc,k,final_lc,objective_k_plus_l,score_estimate,profile_valid,minimal_polynomial"
+        "name,index,length,power2_len,baseline_lc,k,final_lc,objective_k_plus_l,score_estimate,profile_valid,approximation_valid,minimal_polynomial"
     ]
     for row in solutions:
         poly = str(row["minimal_polynomial"]).replace('"', '""')
         csv_lines.append(
             f"{row['name']},{row['index']},{row['length']},{row['power2_len']},{row['baseline_lc']},"
             f"{row['k']},{row['final_lc']},{row['objective_k_plus_l']},{row['score_estimate']},"
-            f"{row['profile_valid']},\"{poly}\""
+            f"{row['profile_valid']},{row.get('approximation_valid', row['final_lc'] < row['baseline_lc'])},\"{poly}\""
         )
     csv_path = args.out_dir / "step3_summary.csv"
     try:

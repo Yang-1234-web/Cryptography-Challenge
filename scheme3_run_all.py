@@ -6,9 +6,13 @@ import sys
 from pathlib import Path
 
 
-def run_step(script: str, args: list[str]) -> None:
-    command = [sys.executable, script] + args
-    proc = subprocess.run(command, check=False)
+def resolve_path(path: Path, repo_root: Path) -> Path:
+    return path if path.is_absolute() else repo_root / path
+
+
+def run_step(script: Path, args: list[str], repo_root: Path) -> None:
+    command = [sys.executable, str(script)] + args
+    proc = subprocess.run(command, check=False, cwd=repo_root)
     if proc.returncode != 0:
         raise SystemExit(proc.returncode)
 
@@ -25,18 +29,22 @@ def main() -> None:
     parser.add_argument("--end-temp", type=float, default=0.05)
     parser.add_argument("--seed", type=int, default=20260515)
     args = parser.parse_args()
+    repo_root = Path(__file__).resolve().parent
+    input_dir = resolve_path(args.input_dir, repo_root)
+    out_dir = resolve_path(args.out_dir, repo_root)
 
     run_step(
-        "scheme3_step1_embed_baseline.py",
-        ["--input-dir", str(args.input_dir), "--out-dir", str(args.out_dir)],
+        repo_root / "scheme3_step1_embed_baseline.py",
+        ["--input-dir", str(input_dir), "--out-dir", str(out_dir)],
+        repo_root,
     )
     run_step(
-        "scheme3_step2_optimize.py",
+        repo_root / "scheme3_step2_optimize.py",
         [
             "--input-dir",
-            str(args.input_dir),
+            str(input_dir),
             "--out-dir",
-            str(args.out_dir),
+            str(out_dir),
             "--max-iters",
             str(args.max_iters),
             "--max-candidates",
@@ -52,10 +60,12 @@ def main() -> None:
             "--seed",
             str(args.seed),
         ],
+        repo_root,
     )
     run_step(
-        "scheme3_step3_report.py",
-        ["--in-json", str(args.out_dir / "step2_solutions.json"), "--out-dir", str(args.out_dir)],
+        repo_root / "scheme3_step3_report.py",
+        ["--in-json", str(out_dir / "step2_solutions.json"), "--out-dir", str(out_dir)],
+        repo_root,
     )
 
 
